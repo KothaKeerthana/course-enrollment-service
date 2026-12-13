@@ -83,6 +83,8 @@ Running log of what has been learned in this project. Updated after every intera
 - 2026-12-14: Commits in this repo use the repo-local identity `Keerthana Kotha` (set with `git config --local`); the global identity is left unchanged. History is a sequence of small commits: setup, design spec, main code, service tests, HTTP tests, Swagger and API test cases, documentation.
 - 2026-12-14: Shell scripts need `*.sh text eol=lf` in `.gitattributes`, otherwise a Windows checkout gives them CRLF line endings and bash cannot run them.
 
+- 2026-12-14: Windows had another GitHub account's login saved, so the first push was refused with 403. Fix kept to this repo: put the account name in the remote URL (`https://KothaKeerthana@github.com/...`) so Git asks for that account's sign-in and leaves the other saved login alone. The sign-in is interactive, so the user runs the push.
+
 ## Open items
 
 
