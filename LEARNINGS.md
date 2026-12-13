@@ -80,9 +80,11 @@ Running log of what has been learned in this project. Updated after every intera
 - 2026-12-14: GitHub repo: `https://github.com/KothaKeerthana/course-enrollment-service.git` (remote `origin`, branch `main`). The user wants several sequential commits that follow the order of the work, not one big commit.
 - 2026-12-14: The machine's global git identity is a different person, so commits here must use a repo-local `user.name` and `user.email` supplied by the user. Never commit with the global identity in this repo.
 
+- 2026-12-14: Commits in this repo use the repo-local identity `Keerthana Kotha` (set with `git config --local`); the global identity is left unchanged. History is a sequence of small commits: setup, design spec, main code, service tests, HTTP tests, Swagger and API test cases, documentation.
+- 2026-12-14: Shell scripts need `*.sh text eol=lf` in `.gitattributes`, otherwise a Windows checkout gives them CRLF line endings and bash cannot run them.
+
 ## Open items
 
-- 2026-12-14: Waiting for the git name and email to use for commits; nothing is committed or pushed yet.
 
 - 2026-12-14: Waiting for the user's own manual run (VS Code, tests, scripts, Swagger UI) and any feedback, to record it at the top of `AI_USE_RECORD.md`.
 
