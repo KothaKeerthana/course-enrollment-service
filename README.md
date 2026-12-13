@@ -29,6 +29,7 @@ The design, invariants, and tradeoffs are in [DESIGN_SPEC.md](DESIGN_SPEC.md).
 ├── src/test/java/...            132 automated tests (unit, HTTP, concurrency)
 ├── scripts/                     API test scripts (PowerShell and bash)
 ├── docs/images/                 Swagger UI screenshots
+├── SWAGGER.md                   How to call the API from Swagger UI
 ├── DESIGN_SPEC.md               Design specification
 ├── TEST_CASES.md                22 manual test cases
 └── AI_USE_RECORD.md             AI prompt and use record
@@ -89,23 +90,11 @@ The service starts with this data, set in `application.yml`:
 
 Data is held in memory. Restart the service to reset it.
 
-## Try it with Swagger UI
+## API documentation (Swagger)
 
-Swagger UI is included so the API can be explored and called from a browser, with no extra tools. With the service running, open:
+The assignment asks for no frontend, and this project has none. Swagger UI is included only as generated API documentation: it lists the three endpoints and lets a reviewer send a request from the browser instead of typing `curl` commands. It adds no screens or features of its own.
 
-**http://localhost:8080/swagger-ui.html**
-
-![Swagger UI showing the three endpoints](docs/images/swagger-overview.png)
-
-To call an endpoint, expand it, click **Try it out**, then **Execute**. The offering ID and an example learner are filled in already. Enrolling `alice` returns `201` with status `ENROLLED`:
-
-![Enrolling alice from Swagger UI](docs/images/swagger-enroll.png)
-
-The `GET` endpoint shows the current state of the offering:
-
-![Offering state after enrolling alice](docs/images/swagger-offering.png)
-
-A good sequence to try: enroll `alice` and `bob` (seats), enroll `carol` and `dave` (waitlist), enroll `erin` (rejected), then drop `alice` and see `carol` promoted.
+With the service running it is at `http://localhost:8080/swagger-ui.html`. Usage steps and screenshots are in [SWAGGER.md](SWAGGER.md).
 
 ## API
 
@@ -159,7 +148,7 @@ There are three ways to test the service.
 | Automated suite | `mvn clean test` | 132 JUnit tests: capacity, FIFO order, duplicates, promotion, prerequisite failure, invalid and repeated drops, concurrency races, HTTP status codes |
 | API script, Windows | `powershell -ExecutionPolicy Bypass -File scripts\api-tests.ps1` | 22 cases against the running service, one PASS or FAIL line each |
 | API script, bash | `bash scripts/api-tests.sh` | The same 22 cases |
-| By hand | Follow [TEST_CASES.md](TEST_CASES.md) in Swagger UI | The same 22 cases, step by step |
+| By hand | Follow [TEST_CASES.md](TEST_CASES.md), using Swagger UI ([SWAGGER.md](SWAGGER.md)) | The same 22 cases, step by step |
 
 The scripts and the manual cases need a freshly started service. The scripts stop with a message if the service already holds data.
 

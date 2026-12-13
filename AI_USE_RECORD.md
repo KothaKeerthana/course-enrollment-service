@@ -17,6 +17,11 @@ The human author directed the work and made the decisions below. Each one change
 | Installed JDK 25 and Maven 3.9, and overruled the AI's proposal to target Java 21 in favor of Java 25 | `pom.xml` and `DESIGN_SPEC.md` changed; full suite re-run on JDK 25 (section 3.7) |
 | Asked for Swagger UI, runnable API test cases, and a full installation guide after the core slice was complete | springdoc dependency, `TEST_CASES.md`, `scripts/`, rewritten `README.md` (section 3.11) |
 | Asked for this record and for the human's role to be stated at the top | This file |
+| Asked for the README to be shortened and for Swagger screenshots | `README.md`, `docs/images/` (section 3.12) |
+| Asked for a repository-only git identity and a sequence of commits instead of one | Section 3.13 |
+| Supplied the assignment PDF and asked for a coverage check | Section 3.14 |
+| Proposed a "list all courses" API, then dropped it after the AI pointed to the assignment's scope rule | Not built (section 3.14) |
+| Asked for Swagger to be presented as documentation only, in its own file | `SWAGGER.md`, `README.md` (section 3.15) |
 
 ### Manual verification by the author
 
@@ -43,6 +48,20 @@ Method, as set in `CLAUDE.md`:
 - A separate read-only reviewer audits code and tests after the tests pass.
 - The orchestrator re-runs the full build itself before accepting a worker's report.
 
+### Why this working method
+
+The author chose the orchestrator-and-workers method to keep AI usage (tokens) down and to keep the checking independent:
+
+- **One model holds the plan; workers hold the detail.** The orchestrator never reads whole files a worker wrote unless it is reviewing them. Each worker returns a short report, so the main conversation stays small.
+- **Smaller models for smaller jobs.** Sonnet did the implementation and tests; Haiku wrote the first README. The most capable model was used only for decisions and review.
+- **Every worker stayed under 100K tokens.** The seven worker runs used between about 56K and 98K tokens each (reported by the tool: 56K main code, 77K service tests, 59K HTTP tests, 74K review, 64K README, 97K review fixes, 98K Swagger and test cases).
+- **Independent work ran in parallel.** The two test workers ran at the same time, as did the reviewer and the README worker.
+- **A written contract instead of repeated explanation.** `DESIGN_SPEC.md` was written first, so each worker's prompt could point to it instead of restating the design.
+- **A learnings log.** `LEARNINGS.md` records decisions, environment facts, and mistakes after each interaction, so they do not have to be rediscovered or re-explained.
+- **Builder and tester are different workers.** The worker that wrote the code did not write its tests, and a third worker reviewed both.
+
+These are the reasons for the method. No comparison run was made without it, so no saving is quantified here.
+
 ## 2. Summary of AI-assisted activities
 
 | # | Activity | Model | Outcome | Main files |
@@ -58,6 +77,10 @@ Method, as set in `CLAUDE.md`:
 | 9 | Review fixes | Sonnet 5.5 | Accepted after re-verification | `src/main/**/api`, `service`, `config`, tests, docs |
 | 10 | First README | Haiku 5.5 | Accepted, later rewritten in step 11 | `README.md` |
 | 11 | Swagger UI, runnable API test cases, full README | Sonnet 5.5 | See section 3.11 | `pom.xml`, `src/main/**/api`, `config`, `scripts/`, `TEST_CASES.md`, `README.md` |
+| 12 | Shorter README, Swagger screenshots | Fable 5.2 | One screenshot rejected and retaken | `README.md`, `docs/images/` |
+| 13 | Git setup, commit sequence, push | Fable 5.2 | Accepted; first push failed and was fixed | repository history |
+| 14 | Coverage check against the assignment PDF | Fable 5.2 | Catalog API proposal rejected on scope | (no file change) |
+| 15 | Swagger moved to its own document | Fable 5.2 | Accepted | `SWAGGER.md`, `README.md` |
 
 ## 3. Detailed record
 
@@ -251,7 +274,75 @@ Worker's runs: `scripts/api-tests.ps1` passed 22 of 22 under PowerShell 7 and Wi
 
 **Verification:** The service was started on port 9090 with the README's port command and the six `curl` commands were run in order: 201, 201, 202, 422, 200 with `carol` promoted, and a final state of `bob` and `carol` enrolled with an empty waitlist. The screenshots were opened and checked.
 
-## 4. What the AI got wrong, and how it was caught
+### 3.13 Git identity, commit sequence, and push
+
+**Prompts (human, summarized):** Suggest a repository name and description. Use this repository's own git user, not the one configured on the computer, and only for this repository. Commit in several sequential steps instead of one commit.
+
+**AI response:**
+
+- Proposed the name `course-enrollment-service` and a one-line description. **Accepted.**
+- Found that the computer's global git identity belonged to a different person and set the author's name and email with `git config --local`, leaving the global setting unchanged. **Accepted.**
+- Committed in work order: project setup, design spec, main code, service tests, HTTP tests, Swagger and API test cases, documentation.
+- Added one commit not asked for: `*.sh text eol=lf` in `.gitattributes`, because a Windows checkout would otherwise give `scripts/api-tests.sh` CRLF line endings and bash could not run it. **Accepted.**
+
+**Candid note on the history:** the commits were created at the end of the work, in one sitting. They group the finished files by topic in the order the work was done; they are not snapshots taken as each step finished. For example, the review fixes of section 3.9 are inside the main-code and test commits, not separate later commits. The commit timestamps are the real ones.
+
+**Problem and fix:** the first `git push` was refused with HTTP 403 because Windows had another GitHub account's login saved. The AI put the author's account name in this repository's remote URL so that Git asks for that account's sign-in, and ran the push in a separate terminal window so the browser sign-in could appear. The author signed in.
+
+**Verification:** `git log` shows the author's name and email on every commit; the commit hash on GitHub matched the local one after the push.
+
+### 3.14 Coverage check against the assignment, and a rejected feature
+
+**Prompts (human, summarized):** Here is the assignment PDF; cross-check that everything is covered. As an improvement, should we add a GET API that lists all courses with their IDs, capacities, and eligible learners?
+
+**AI response:**
+
+- Read the PDF and mapped each of the seven acceptance criteria and five deliverables to the code, tests, and documents. All were covered.
+- **Advised against the catalog API.** The assignment says "Do not add a frontend, course catalog, payments..." and to prioritize correct behavior and evidence of review "over feature count or extra infrastructure". The existing `GET /api/offerings/{offeringId}` already returns the ID, capacity, seats available, enrolled learners, and waitlist for the one offering in scope.
+- Raised three risks in the existing work: Swagger UI could be read as a frontend or extra infrastructure; the author's own verification was limited to a manual run; the scorecard file named in the PDF had not been supplied.
+
+**Decision:** The author **dropped the catalog API** and kept the work inside the stated scope. On Swagger, the author chose to keep it but present it as documentation only (section 3.15).
+
+**Verification:** The coverage table was built by reading the PDF text and checking each item against named files and test classes.
+
+### 3.15 Swagger presented as documentation only
+
+**Prompt (human, summarized):** Swagger is only API documentation. Do not feature it in the README; move the Swagger instructions and screenshots to a separate `SWAGGER.md`, and say in the README that the assignment asked for no frontend and that Swagger is included only to make the API easy to call.
+
+**AI response:** Moved the Swagger section and the three screenshots from `README.md` to a new `SWAGGER.md`, and replaced it in the README with a short explanation and a link.
+
+**Decision:** Accepted.
+
+**Files informed:** `SWAGGER.md`, `README.md`.
+
+### 3.16 Questions the author asked after the build
+
+| Question | Answer given | Result |
+| --- | --- | --- |
+| Why does Swagger show "Failed to fetch"? | The AI checked the port: nothing was listening. The service was not running and the page was left over from an earlier run. | Author started the service; the request worked. No code change. Now listed in `SWAGGER.md` |
+| What course IDs and capacities exist? | One offering, `CS201`, capacity 2, prerequisite `CS101`, set in `application.yml`; `GET /api/offerings/CS201` shows the live state. | Led to the catalog question in 3.14 |
+| Do I need a new terminal for the newly installed JDK 25 and Maven? | No. The running session had the old `PATH`, so the AI called the new tools by setting `JAVA_HOME` and `PATH` in each command. | Build moved to JDK 25 (section 3.7) |
+| Can the record say the author manually verified all code in VS Code? | The AI declined to write that before it had happened, and gave the steps to do it. | The author ran the service and checked the three endpoints; that run is recorded at the top of this file, worded to match what was done |
+
+## 4. Problems met during the build, and how each was resolved
+
+| Problem | How it was found | Resolution |
+| --- | --- | --- |
+| Maven was not installed | `mvn -version` failed at the first step | Maven wrapper added; later the author installed Maven 3.9.16 |
+| Spring Initializr only generates Spring Boot 4.x | AI checked the versions it offered | `pom.xml` written by hand for Boot 3.5.16 |
+| Only JDK 17 was installed at the start | `java -version` | Built on Java 17 first; moved to Java 25 after the author installed it |
+| Running session could not see the new JDK and Maven | `java -version` still reported 17 | `JAVA_HOME` and `PATH` set explicitly in each command |
+| JVM warnings from Mockito on JDK 25 | Seen in the first test run on JDK 25 | Surefire `argLine` added |
+| Changing the Java level while test workers were running would break their builds | Foreseen by the orchestrator | Change delayed until the workers had finished |
+| Two workers sharing one `target` directory | Foreseen by the orchestrator | Neither used `clean`; each ran only its own test classes |
+| Enroll screenshot about 5,500 pixels tall | Orchestrator opened the image | Retaken, cropped to the request and response |
+| `git push` refused with 403 | Push output | Remote URL set to the author's account; sign-in done in a separate window |
+| Swagger "Failed to fetch" | Reported by the author | Service was not running; started it |
+| The assignment PDF could not be opened by the AI's file reader | Tool error | Text extracted with a PDF library instead |
+
+No build or test failure was left unresolved, and none of these required a change to the enroll, drop, or promotion logic.
+
+## 5. What the AI got wrong, and how it was caught
 
 | Problem | Caught by | Fix |
 | --- | --- | --- |
@@ -265,7 +356,7 @@ Worker's runs: `scripts/api-tests.ps1` passed 22 of 22 under PowerShell 7 and Wi
 
 No defect was found in the core enroll, drop, or promotion logic at any stage.
 
-## 5. Final verification evidence
+## 6. Final verification evidence
 
 | Check | Result |
 | --- | --- |

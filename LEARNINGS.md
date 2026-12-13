@@ -89,6 +89,15 @@ Running log of what has been learned in this project. Updated after every intera
 - 2026-12-14: The user ran the service and verified the three endpoints by hand in Swagger UI; this is recorded at the top of `AI_USE_RECORD.md`, worded to match exactly what the user reported.
 - 2026-12-14: Pushes from this repo now work under the `KothaKeerthana` login; running the first push in a separate terminal window (`Start-Process pwsh`) let the browser sign-in appear.
 
+- 2026-12-14: The assignment PDF was checked against the repo: all seven acceptance criteria and all five deliverables are covered. The PDF explicitly forbids a course catalog and a frontend and says to prioritize correctness and evidence of independent review "over feature count or extra infrastructure", so a catalog endpoint listing all courses was advised against.
+- 2026-12-14: The PDF names a scorecard, `Course-Registration-Rubric-Score.md`, which has not been supplied; ask the user for it before any final self-audit.
+- 2026-12-14: The Read tool cannot render PDFs on this machine (no `pdftoppm`); extract text with `pypdf` and `python -X utf8` instead.
+
+- 2026-12-14: The user dropped the catalog API idea and wants everything kept inside the assignment's scope.
+- 2026-12-14: Swagger is to be presented as API documentation only: its instructions and screenshots live in `SWAGGER.md`, and the README carries a short note explaining that no frontend was built and why Swagger is included.
+- 2026-12-14: `AI_USE_RECORD.md` should also cover the working method and why it was chosen (lower token use, independent checking), the questions the user asked after the build, the problems met and their fixes, and features considered and rejected. State reasons, not unmeasured savings.
+- 2026-12-14: The user wants nothing left uncommitted: after doc changes, commit and push.
+
 ## Open items
 
 
