@@ -85,10 +85,13 @@ Running log of what has been learned in this project. Updated after every intera
 
 - 2026-12-14: Windows had another GitHub account's login saved, so the first push was refused with 403. Fix kept to this repo: put the account name in the remote URL (`https://KothaKeerthana@github.com/...`) so Git asks for that account's sign-in and leaves the other saved login alone. The sign-in is interactive, so the user runs the push.
 
+- 2026-12-14: Swagger UI's "Failed to fetch" (it lists CORS and network failure as reasons) most often just means the service is not running while an old Swagger page is still open. Check that the port is listening first.
+- 2026-12-14: The user ran the service and verified the three endpoints by hand in Swagger UI; this is recorded at the top of `AI_USE_RECORD.md`, worded to match exactly what the user reported.
+- 2026-12-14: Pushes from this repo now work under the `KothaKeerthana` login; running the first push in a separate terminal window (`Start-Process pwsh`) let the browser sign-in appear.
+
 ## Open items
 
 
-- 2026-12-14: Waiting for the user's own manual run (VS Code, tests, scripts, Swagger UI) and any feedback, to record it at the top of `AI_USE_RECORD.md`.
 
 - 2026-12-14: The OS install commands in the README (winget, brew, SDKMAN, apt, choco) were not executed; the README says so.
 - 2026-12-14: The folder is not a git repository yet and nothing has been committed or pushed; do that only when the user asks.

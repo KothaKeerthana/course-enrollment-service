@@ -18,6 +18,14 @@ The human author directed the work and made the decisions below. Each one change
 | Asked for Swagger UI, runnable API test cases, and a full installation guide after the core slice was complete | springdoc dependency, `TEST_CASES.md`, `scripts/`, rewritten `README.md` (section 3.11) |
 | Asked for this record and for the human's role to be stated at the top | This file |
 
+### Manual verification by the author
+
+After the work was pushed, the author started the service locally with `mvn spring-boot:run` and exercised all three endpoints by hand in Swagger UI against the seeded offering `CS201`: enrolling learners (`POST`), reading the offering state (`GET`), and dropping a learner (`DELETE`). All three behaved as documented.
+
+The author's first attempt returned "Failed to fetch" in Swagger UI. The cause was that the service was not running while a Swagger page from an earlier run was still open in the browser; after starting the service the same request succeeded. No code change was needed.
+
+Author feedback during the work that led to changes: targeting Java 25 instead of Java 21, adding Swagger UI and runnable test cases, and shortening the README and adding screenshots (sections 3.7, 3.11, 3.12).
+
 ## 1. Tools and working method
 
 | Item | Detail |
