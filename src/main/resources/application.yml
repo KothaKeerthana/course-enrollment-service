@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: course-enrollment
+
+enrollment:
+  offering:
+    id: CS201
+    title: Data Structures
+    capacity: 2
+    prerequisite-course-id: CS101
+  learners:
+    - id: alice
+      completed-course-ids: [CS101]
+    - id: bob
+      completed-course-ids: [CS101]
+    - id: carol
+      completed-course-ids: [CS101]
+    - id: dave
+      completed-course-ids: [CS101]
+    - id: erin
+      completed-course-ids: []
